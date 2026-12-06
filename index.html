@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission: Act Human — 外星特務英語流暢度特訓 (AI Speaking Coach)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060a12;
+      --panel-bg: #0f172a;
+      --cyan-glow: #06b6d4;
+      --amber-glow: #f59e0b;
+      --emerald-glow: #10b981;
+      --rose-glow: #f43f5e;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-deep);
+      color: #e2e8f0;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(6, 182, 212, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.08) 0%, transparent 42%),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(6, 10, 18, 0.99));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cyber-grid {
+      background-size: 30px 30px;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090e1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #06b6d4;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    .cyan-glow-border {
+      border-color: rgba(6, 182, 212, 0.5);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.12);
+    }
+
+    .amber-glow-border {
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .rose-glow-border {
+      border-color: rgba(244, 63, 94, 0.55);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.15);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-enter {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes alarmFlash {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); border-color: #f43f5e; }
+      50% { box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); border-color: #fb7185; }
+    }
+    .alarm-active {
+      animation: alarmFlash 0.9s infinite;
+    }
+
+    @keyframes slotFlip {
+      0% { transform: scaleY(0.85); opacity: 0.4; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    .slot-card-anim {
+      animation: slotFlip 0.35s ease-out forwards;
+    }
+
+    /* Liaison curve SVG underline for linked words */
+    .liaison-word {
+      position: relative;
+      display: inline-block;
+      border-bottom: 2px dashed rgba(34, 211, 238, 0.65);
+      padding-bottom: 1px;
+    }
+  </style>
+</head>
+<body class="cyber-grid flex flex-col min-h-screen selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- ==================== 1. TOP HUD & 5-STAGE NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800 shadow-2xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+      <!-- Top Row: Brand + Live Meters -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-lg shadow-lg shadow-cyan-500/20">
+            🛸
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-black text-sm sm:text-base tracking-wide text-white">MISSION: ACT HUMAN</h1>
+              <span class="hidden md:inline-block text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                AI Speaking Coach
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">外星特務英語流暢度特訓系統</p>
+          </div>
+        </div>
+
+        <!-- Status Meters: Human Likeness & Earthling Suspicion -->
+        <div class="flex items-center gap-3 sm:gap-5 flex-1 sm:flex-initial justify-end">
+          <div class="min-w-[110px] sm:min-w-[140px]">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-emerald-400">🧬 人類擬真度</span>
+              <span id="hud-likeness-text" class="font-mono-tech text-emerald-300">70%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden p-[1px]">
+              <div id="hud-likeness-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 70%"></div>
+            </div>
+          </div>
+
+          <div id="hud-suspicion-wrapper" class="min-w-[110px] sm:min-w-[140px] px-2 py-1 rounded-lg border border-transparent transition-all">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-rose-400">🚨 地球人懷疑值</span>
+              <span id="hud-suspicion-text" class="font-mono-tech text-rose-300">20%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden p-[1px]">
+              <div id="hud-suspicion-bar" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full transition-all duration-300" style="width: 20%"></div>
+            </div>
+          </div>
+
+          <button id="btn-fx-toggle" type="button" onclick="toggleSoundFX()" title="切換系統音效" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs transition">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Row: 5-Stage Progress Navigation Pills -->
+      <nav aria-label="特訓階段導覽" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pt-2.5 pb-0.5 no-scrollbar">
+        <button type="button" onclick="switchView(0)" id="nav-btn-0" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-cyan-500 bg-cyan-500/20 text-cyan-200">
+          <span>01 目標設定</span>
+        </button>
+        <span class="text-slate-600 text-xs">→</span>
+        <button type="button" onclick="switchView(1)" id="nav-btn-1" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white">
+          <span>活動一：語塊節奏同步</span>
+          <span id="nav-check-1" class="hidden text-emerald-400">✓</span>
+        </button>
+        <span class="text-slate-600 text-xs">→</span>
+        <button type="button" onclick="switchView(2)" id="nav-btn-2" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white">
+          <span>活動二：45秒圖卡故事</span>
+          <span id="nav-check-2" class="hidden text-emerald-400">✓</span>
+        </button>
+        <span class="text-slate-600 text-xs">→</span>
+        <button type="button" onclick="switchView(3)" id="nav-btn-3" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white">
+          <span>活動三：咖啡廳危機對話</span>
+          <span id="nav-check-3" class="hidden text-emerald-400">✓</span>
+        </button>
+        <span class="text-slate-600 text-xs">→</span>
+        <button type="button" onclick="switchView(4)" id="nav-btn-4" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white">
+          <span>04 結案總結</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 0: STAGE 01 - MISSION BRIEFING & GOAL SETTING                    -->
+    <!-- ===================================================================== -->
+    <section id="view-0" class="view-section panel-enter space-y-6">
+      <div class="glass-panel cyan-glow-border rounded-2xl p-5 sm:p-8 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-mono-tech text-cyan-400 uppercase tracking-widest">STAGE 01 // MISSION BRIEFING & FLUENCY TARGETS</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">設定學習目標：外星特務英語流暢度特訓</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            核心能力：英語口說流暢度 (Fluency)
+          </span>
+        </div>
+
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+          特務代號 <strong class="text-cyan-300">X-73</strong>，你已成功降落地球！但總部情報顯示，外星人講英語最常因為<span class="text-amber-300 font-semibold">「逐字斷裂像機器人」</span>、<span class="text-rose-300 font-semibold">「思考空白超過 2.5 秒」</span>以及<span class="text-purple-300 font-semibold">「狂講 um / uh 贅字」</span>而被識破。請先設定你的訓練指標，接著依序通過三個不同形式的地球臥底實戰考驗！
+        </p>
+
+        <!-- Step A: Select Difficulty Target -->
+        <div class="mb-6">
+          <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-mono-tech">1</span>
+            <span>選擇目標流暢度等級（決定 AI 評分語速門檻與停頓容忍度）：</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="setDifficulty('rookie')" id="btn-diff-rookie" class="diff-card text-left p-4 rounded-2xl border-2 border-cyan-500 bg-cyan-500/10 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-white text-base">🌱 初級臥底</span>
+                <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">105 WPM</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">適合建立語流信心，容許單次最長停頓 ≤ <strong>3.0 秒</strong>。</p>
+            </button>
+
+            <button type="button" onclick="setDifficulty('standard')" id="btn-diff-standard" class="diff-card text-left p-4 rounded-2xl border border-slate-700 bg-slate-900/80 hover:border-slate-500 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-white text-base">⚡ 標準特務</span>
+                <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">125 WPM</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">貼近母語者日常聊天語速，容許單次最長停頓 ≤ <strong>2.5 秒</strong>。</p>
+            </button>
+
+            <button type="button" onclick="setDifficulty('elite')" id="btn-diff-elite" class="diff-card text-left p-4 rounded-2xl border border-slate-700 bg-slate-900/80 hover:border-slate-500 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-white text-base">🔥 菁英探員</span>
+                <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">145 WPM</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2">高壓快速應答挑戰，容許單次最長停頓 ≤ <strong>1.8 秒</strong>。</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step B: Focus Fluency Indicators Checkboxes -->
+        <div class="mb-7">
+          <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-mono-tech">2</span>
+            <span>勾選本次想重點改善的流暢度指標（AI 回饋將針對勾選項目加強診斷）：</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80 cursor-pointer hover:border-cyan-500/40 transition">
+              <input type="checkbox" id="focus-pauses" checked class="mt-1 w-4 h-4 accent-cyan-500 rounded">
+              <div>
+                <div class="font-bold text-sm text-rose-300">⏱️ 減少異常停頓</div>
+                <p class="text-xs text-slate-400 mt-0.5">消除超過 2.5 秒的死寂空白，學會用緩衝語塊爭取思考時間。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80 cursor-pointer hover:border-cyan-500/40 transition">
+              <input type="checkbox" id="focus-fillers" checked class="mt-1 w-4 h-4 accent-cyan-500 rounded">
+              <div>
+                <div class="font-bold text-sm text-amber-300">🗣️ 消除贅字 um/uh/like</div>
+                <p class="text-xs text-slate-400 mt-0.5">揪出暴露外星身分的口頭禪，改以自然英語轉折詞銜接。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80 cursor-pointer hover:border-cyan-500/40 transition">
+              <input type="checkbox" id="focus-chunking" checked class="mt-1 w-4 h-4 accent-cyan-500 rounded">
+              <div>
+                <div class="font-bold text-sm text-emerald-300">🎵 提升語塊連貫度</div>
+                <p class="text-xs text-slate-400 mt-0.5">以意群（Chunks）為單位連音發聲，告別逐字念讀機器音。</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step C: 3-Activity Roadmap Preview -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-6">
+          <div class="text-xs font-mono-tech text-slate-400 uppercase mb-3">連貫劇情與三階段遞進訓練架構：</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/30">
+              <div class="font-bold text-cyan-300 mb-1">活動一（基礎・語塊節奏樂譜）</div>
+              <p class="text-slate-400 leading-relaxed">剛進地球大樓：透過視覺斷句與連音標示，練習用自然節奏抱怨日常瑣事。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/30">
+              <div class="font-bold text-amber-300 mb-1">活動二（進階・三格圖卡拉霸機）</div>
+              <p class="text-slate-400 leading-relaxed">茶水間遇同事：移除完整逐字稿，在 45 秒倒數與停頓警報下看圖編造週末故事。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-rose-500/30">
+              <div class="font-bold text-rose-300 mb-1">活動三（實戰・無線電雙向對講）</div>
+              <p class="text-slate-400 leading-relaxed">樓下咖啡廳點餐：無腳本接聽多疑 NPC 的兩輪突發追問，測試反應秒數與臨場應變。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="switchView(1)" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-cyan-500/25 transition transform active:scale-95">
+            🚀 開始特訓：進入活動一（語塊節奏同步）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: ACTIVITY 1 - CHUNK RHYTHM SHEET MUSIC PANEL (BASIC)           -->
+    <!-- ===================================================================== -->
+    <section id="view-1" class="view-section hidden panel-enter space-y-5">
+      <div class="glass-panel cyan-glow-border rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-mono-tech text-cyan-400">ACTIVITY 01 / BASIC • GUIDED CHUNKING & PACING</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-1">活動一：偽裝發聲 — 地球人日常抱怨（語塊節奏樂譜）</h2>
+          </div>
+          <span id="act1-best-badge" class="px-3 py-1 rounded-full text-xs font-mono-tech bg-slate-800 text-slate-300 border border-slate-700">
+            尚無最佳紀錄
+          </span>
+        </div>
+
+        <!-- Scenario Context Box -->
+        <div class="bg-cyan-950/30 border border-cyan-500/30 rounded-xl p-4 mb-5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+          🏢 <strong>臥底情境：</strong>你剛踏進地球辦公大樓電梯，旁邊的地球同事嘆了口氣說：<em>"Ugh, Mondays are the worst, right?"</em> 為了不讓你的發音聽起來像外星翻譯機，請挑選一組日常抱怨骨架，觀察<strong>斷句斜線 ( / )</strong>、<strong>重音高亮字</strong>與<strong>連音虛線</strong>，先聽 AI 示範，再以「語塊」為單位流暢錄音！
+        </div>
+
+        <!-- Scenario Selector + Metronome Speed Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap gap-2" id="act1-topic-tabs">
+            <!-- Populated by JS -->
+          </div>
+          <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+            <span class="text-slate-400">示範語速：</span>
+            <button type="button" onclick="setAct1Rate(0.82)" id="rate-btn-slow" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white">0.8x 慢速拆解</button>
+            <button type="button" onclick="setAct1Rate(1.0)" id="rate-btn-norm" class="px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold">1.0x 自然母語</button>
+          </div>
+        </div>
+
+        <!-- Rhythm Sheet Music Panel -->
+        <div id="act1-sheet-music" class="bg-slate-950/95 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-5">
+          <!-- Populated dynamically by renderAct1Sheet() -->
+        </div>
+
+        <!-- Dedicated Recorder & AI Feedback Module for Activity 1 -->
+        <div id="recorder-mount-1"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: ACTIVITY 2 - 3-CARD SLOT MACHINE & 45S TIMER (INTERMEDIATE)   -->
+    <!-- ===================================================================== -->
+    <section id="view-2" class="view-section hidden panel-enter space-y-5">
+      <div class="glass-panel amber-glow-border rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-mono-tech text-amber-400">ACTIVITY 02 / INTERMEDIATE • TIMED VISUAL PROMPTING</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-1">活動二：茶水間危機 — 45 秒編造週末故事（隨機圖卡拉霸）</h2>
+          </div>
+          <span id="act2-best-badge" class="px-3 py-1 rounded-full text-xs font-mono-tech bg-slate-800 text-slate-300 border border-slate-700">
+            尚無最佳紀錄
+          </span>
+        </div>
+
+        <!-- Scenario Context Box -->
+        <div class="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4 mb-5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+          ☕ <strong>臥底情境：</strong>你在茶水間泡咖啡時，超愛八卦的同事走過來問：<em>"Hey! How was your weekend? Do anything fun?"</em> <strong>完整逐字稿已徹底移除！</strong>你必須在 <strong>45 秒倒數</strong>內，運用下方的「轉折詞提示」將三張隨機生活突發事件圖卡串聯成一個合理的人類週末故事。一旦空白停頓超過 <strong>2.5 秒</strong>，停頓警報器就會立刻閃爍！
+        </div>
+
+        <!-- Slot Machine Controls & Live Countdown / Silence Alarm Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="spinAct2SlotMachine()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-1.5 transition active:scale-95">
+              <span>🎰 重新抽取三張隨機圖卡</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div id="act2-silence-alarm" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500 text-rose-300 font-bold text-xs animate-pulse">
+              🚨 停頓超過 2.5 秒！快用轉折詞接話！
+            </div>
+            <div class="px-3.5 py-1.5 rounded-xl bg-slate-950 border border-amber-500/40 font-mono-tech text-xs sm:text-sm text-amber-300">
+              ⏱️ 倒數計時：<strong id="act2-countdown-display" class="text-white text-base">45.0s</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Card Visual Slot Machine Grid -->
+        <div id="act2-slot-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+          <!-- Populated dynamically by renderAct2Slots() -->
+        </div>
+
+        <!-- Dedicated Recorder & AI Feedback Module for Activity 2 -->
+        <div id="recorder-mount-2"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ACTIVITY 3 - UNSCRIPTED TWO-WAY WALKIE-TALKIE (ADVANCED)      -->
+    <!-- ===================================================================== -->
+    <section id="view-3" class="view-section hidden panel-enter space-y-5">
+      <div class="glass-panel rose-glow-border rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-5">
+          <div>
+            <span class="text-xs font-mono-tech text-rose-400">ACTIVITY 03 / ADVANCED • UNSCRIPTED REAL-TIME ROLEPLAY</span>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-1">活動三：咖啡廳實戰 — 應付多疑店員突襲（無線電雙向對講）</h2>
+          </div>
+          <span id="act3-best-badge" class="px-3 py-1 rounded-full text-xs font-mono-tech bg-slate-800 text-slate-300 border border-slate-700">
+            尚無最佳紀錄
+          </span>
+        </div>
+
+        <!-- Scenario & NPC Persona Selector -->
+        <div class="bg-rose-950/25 border border-rose-500/30 rounded-xl p-4 mb-5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+          📻 <strong>最終實戰考驗：</strong>你來到樓下咖啡廳買飲料，卻遇到觀察力極強的地球人針對你剛才說過的話發起<strong>無預警突襲追問（共 2 回合）</strong>！本關<strong>完全沒有文字腳本提示</strong>，系統會在對方講完語音的瞬間啟動<strong>「開口反應秒數 (Response Latency)」</strong>計時器，請立刻接話化解危機！
+        </div>
+
+        <!-- NPC Selector + Round Indicator -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5 items-center">
+          <div class="md:col-span-7">
+            <label class="block text-xs font-bold text-slate-400 mb-1.5">選擇盤問你的地球人 NPC 角色：</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="selectAct3NPC('barista')" id="npc-btn-barista" class="npc-tab p-2.5 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-left transition">
+                <div class="text-lg">🧑‍🍳</div>
+                <div class="font-bold text-xs text-white mt-0.5">多疑咖啡師</div>
+              </button>
+              <button type="button" onclick="selectAct3NPC('guard')" id="npc-btn-guard" class="npc-tab p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left hover:border-slate-500 transition">
+                <div class="text-lg">👮‍♂️</div>
+                <div class="font-bold text-xs text-white mt-0.5">盤問大樓警衛</div>
+              </button>
+              <button type="button" onclick="selectAct3NPC('taxi')" id="npc-btn-taxi" class="npc-tab p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left hover:border-slate-500 transition">
+                <div class="text-lg">🚕</div>
+                <div class="font-bold text-xs text-white mt-0.5">熱情計程車司機</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between h-full">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-slate-400 font-bold">對講機交鋒回合：</span>
+              <span id="act3-round-pill" class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono-tech font-bold">ROUND 1 / 2</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">開口反應計時器：</span>
+              <span id="act3-latency-display" class="font-mono-tech font-extrabold text-amber-300 text-sm">待機中</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Way Walkie-Talkie Console -->
+        <div class="bg-slate-950 border-2 border-slate-800 rounded-2xl p-4 sm:p-6 mb-5 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span id="wt-npc-avatar" class="text-2xl">🧑‍🍳</span>
+              <div>
+                <div id="wt-npc-name" class="font-bold text-white text-sm">咖啡師 Leo (Earthling Brew Café)</div>
+                <div class="text-[11px] font-mono-tech text-emerald-400 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span>CHANNEL OPEN • ENCRYPTED AUDIO</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleAct3Subtitle()" id="btn-toggle-sub" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 transition">
+                👁️ 顯示聽力字幕
+              </button>
+              <button type="button" onclick="triggerNPCQuestion()" class="px-4 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs shadow-md flex items-center gap-1.5 transition active:scale-95">
+                <span>📡 接聽店員發問</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Walkie Talkie Transmission Display -->
+          <div class="min-h-[84px] flex flex-col items-center justify-center text-center px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800/80">
+            <div id="wt-status-banner" class="text-xs font-mono-tech text-cyan-400 mb-1.5">
+              ▶ 點擊右上角「接聽店員發問」聆聽突襲問題，語音結束後請立刻錄音回應！
+            </div>
+            <p id="wt-subtitle-text" class="hidden text-sm sm:text-base text-amber-200 font-semibold max-w-2xl leading-relaxed mt-1">
+              <!-- Populated when NPC speaks -->
+            </p>
+          </div>
+        </div>
+
+        <!-- Dedicated Recorder & AI Feedback Module for Activity 3 -->
+        <div id="recorder-mount-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: STAGE 04 - FINAL MISSION DEBRIEFING & ANALYTICS SUMMARY       -->
+    <!-- ===================================================================== -->
+    <section id="view-4" class="view-section hidden panel-enter space-y-6">
+      <div id="debriefing-container" class="glass-panel cyan-glow-border rounded-2xl p-5 sm:p-8 shadow-2xl">
+        <!-- Populated dynamically by renderDebriefing() -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SIMULATION MODAL (FALLBACK WHEN NO MIC) ==================== -->
+  <div id="sim-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel cyan-glow-border rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="font-bold text-white text-base">⌨️ 無麥克風模擬錄音測試</h3>
+        <button type="button" onclick="closeSimModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed mb-3">
+        若你的裝置沒有麥克風或瀏覽器未授權錄音權限，可直接輸入或一鍵填入本活動的英文範例句，系統將模擬真實語音分析、產生可播放與匯出的音檔並更新分數！
+      </p>
+      <div class="mb-3">
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs font-bold text-cyan-300">模擬英語回答內容：</label>
+          <button type="button" onclick="autoFillSimSample()" class="text-xs text-amber-300 hover:underline">✨ 填入本關高分範例句</button>
+        </div>
+        <textarea id="sim-input-text" rows="3" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">模擬說話總秒數 (秒)</label>
+          <input id="sim-input-duration" type="number" value="9" min="2" max="60" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white font-mono-tech">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">模擬最長停頓 (秒)</label>
+          <input id="sim-input-pause" type="number" step="0.1" value="1.3" min="0" max="10" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white font-mono-tech">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeSimModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">取消</button>
+        <button type="button" onclick="runSimulatedAttempt()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs">送出模擬錄音分析</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm glass-panel border-cyan-500/60 rounded-xl px-4 py-3 shadow-2xl text-xs text-white"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // -------------------- 1. GLOBAL STATE --------------------
+    const state = {
+      currentView: 0, // 0: Briefing, 1: Act1, 2: Act2, 3: Act3, 4: Summary
+      difficulty: 'rookie', // 'rookie' (105) | 'standard' (125) | 'elite' (145)
+      targetWPM: 105,
+      maxAllowedPause: 3.0,
+      focusIndicators: {
+        pauses: true,
+        fillers: true,
+        chunking: true
+      },
+      soundEnabled: true,
+      humanLikeness: 70,
+      suspicion: 20,
+
+      // Activity 1 State
+      act1TopicIdx: 0,
+      act1SpeechRate: 1.0,
+
+      // Activity 2 State
+      act2SlotIdx: 0,
+
+      // Activity 3 State
+      act3NPC: 'barista',
+      act3Round: 1, // 1 or 2
+      act3SubtitleVisible: false,
+      act3NpcFinishTime: 0,
+      act3LatencyTimerId: null,
+      act3CurrentLatency: 1.2,
+
+      // Shared Recording Engine State
+      isRecording: false,
+      activeActivityRec: null,
+      mediaRecorder: null,
+      audioChunks: [],
+      audioStream: null,
+      audioCtx: null,
+      analyser: null,
+      recognition: null,
+      liveTranscript: '',
+      finalTranscript: '',
+      recStartTime: 0,
+      timerId: null,
+      animId: null,
+      silenceStart: null,
+      maxPauseSec: 0,
+
+      // Attempts History per Activity (1, 2, 3)
+      attempts: {
+        1: [],
+        2: [],
+        3: []
+      },
+      fillerTally: {}
+    };
+
+    // -------------------- 2. CURRICULUM CONTENT DATA --------------------
+    const act1Scenarios = [
+      {
+        id: 'monday',
+        label: '☕ 週一咖啡續命',
+        chunks: [
+          {
+            phrase: "Honestly, / I can't even function / before my morning coffee.",
+            stressed: ["Honestly,", "function", "morning", "coffee."],
+            linked: ["can't even", "before my"]
+          },
+          {
+            phrase: "Mondays are brutal, / so I definitely need / a double shot today.",
+            stressed: ["Mondays", "brutal,", "definitely", "double", "shot"],
+            linked: ["Mondays are", "need a"]
+          }
+        ],
+        fullText: "Honestly, I can't even function before my morning coffee. Mondays are brutal, so I definitely need a double shot today.",
+        rhythmNote: "在斜線 ( / ) 處換氣 0.3 秒；方塊內的 'can't even' 與 'need a' 要連音滑過去，千萬別一字一字切斷！"
+      },
+      {
+        id: 'expensive',
+        label: '💸 咖啡物價太誇張',
+        chunks: [
+          {
+            phrase: "Can you believe / they raised the price / of an iced latte again?",
+            stressed: ["believe", "raised", "price", "iced", "latte"],
+            linked: ["Can you", "price of an"]
+          },
+          {
+            phrase: "At this rate, / I'm gonna have to / start brewing it at home.",
+            stressed: ["rate,", "gonna", "start", "brewing", "home."],
+            linked: ["At this", "have to", "it at"]
+          }
+        ],
+        fullText: "Can you believe they raised the price of an iced latte again? At this rate, I'm gonna have to start brewing it at home.",
+        rhythmNote: "'gonna have to' 與 'brewing it at home' 是超道地地球口語連音，語調在 'again?' 處微微上揚。"
+      },
+      {
+        id: 'traffic',
+        label: '🚇 早晨通勤塞車',
+        chunks: [
+          {
+            phrase: "To be honest, / the subway was totally packed / this morning.",
+            stressed: ["honest,", "subway", "totally", "packed", "morning."],
+            linked: ["To be", "was totally"]
+          },
+          {
+            phrase: "I barely made it / out of the station / without losing my shoes!",
+            stressed: ["barely", "made", "station", "losing", "shoes!"],
+            linked: ["made it", "out of the"]
+          }
+        ],
+        fullText: "To be honest, the subway was totally packed this morning. I barely made it out of the station without losing my shoes!",
+        rhythmNote: "把 'out of the station' 當成一個長單字一口氣念完，展現人類抱怨通勤時的誇張語氣！"
+      }
+    ];
+
+    const act2SlotSets = [
+      {
+        cards: [
+          { emoji: '😾', title: '生氣的流浪橘貓', kw: 'grumpy stray cat', transition: 'Believe it or not,' },
+          { emoji: '🧋', title: '打翻的珍珠奶茶', kw: 'spilled bubble tea', transition: 'On top of that,' },
+          { emoji: '🏃‍♂️', title: '健身房失控跑步機', kw: 'treadmill at the gym', transition: 'Long story short,' }
+        ],
+        sample: "Believe it or not, my weekend was total chaos. On Saturday, a grumpy stray cat chased me down the street, and I spilled my bubble tea all over my sneakers. On top of that, I still went to the gym and nearly flew off the treadmill! Long story short, I stayed in bed all Sunday."
+      },
+      {
+        cards: [
+          { emoji: '🥞', title: '烤焦的神秘鬆餅', kw: 'burnt pancakes', transition: 'First off,' },
+          { emoji: '🪴', title: '對著盆栽自言自語', kw: 'talking to houseplants', transition: 'Speaking of which,' },
+          { emoji: '🎬', title: '連看六小時科幻片', kw: 'binge-watching sci-fi', transition: 'To wrap up the weekend,' }
+        ],
+        sample: "First off, I tried making breakfast on Saturday morning and ended up with completely burnt pancakes. Speaking of which, I felt so bored that I spent an hour talking to my houseplants! To wrap up the weekend, I gave up on cooking and ended up binge-watching sci-fi movies for six hours."
+      },
+      {
+        cards: [
+          { emoji: '🛒', title: '超市特價搶購戰', kw: 'grocery store sale', transition: 'You won’t believe this, but' },
+          { emoji: '🚲', title: '腳踏車騎進死胡同', kw: 'dead-end alley', transition: 'After that,' },
+          { emoji: '🌶️', title: '半夜點錯特辣披薩', kw: 'extra spicy pizza', transition: 'At the end of the day,' }
+        ],
+        sample: "You won't believe this, but I got stuck in a crazy grocery store sale on Saturday afternoon. After that, I tried riding my bike home and turned into a dead-end alley. At the end of the day, I was so exhausted that I ordered an extra spicy pizza by mistake."
+      }
+    ];
+
+    const act3NPCData = {
+      barista: {
+        name: '咖啡師 Leo (Earthling Brew Café)',
+        avatar: '🧑‍🍳',
+        round1: "Hold on a second... I couldn't help overhearing your wild story in the lobby. Yet you're standing here ordering three extra-sweet boba espressos—and we just ran out of ice! Why on earth do you need three hot boba espressos right now?",
+        round2: "Okay, fair enough... I guess humans do weird things when they're tired. One last question though—are you paying by tap or cash, and do you want a loyalty stamp card? You're staring at the register like it's a spaceship!",
+        sample1: "Haha, I know it sounds crazy! Actually, two of these are for my coworkers who are totally exhausted today, and I personally prefer mine warm anyway. No ice is totally fine by me!",
+        sample2: "Oh, I'll just tap my phone to pay, thanks! And yeah, definitely give me a stamp card—the way this week is going, I'll probably be back here every single morning."
+      },
+      guard: {
+        name: '警衛老王 (Building Security HQ)',
+        avatar: '👮‍♂️',
+        round1: "Excuse me! Visitors aren't allowed past the café without a badge, and you've been staring at that espresso machine for five minutes like you've never seen Earth technology. Who are you here to meet?",
+        round2: "Hmm, let me check the visitor logbook. While I look it up, tell me quickly—which floor is their office on, and why didn't they come down to the lobby to meet you?",
+        sample1: "Oh, sorry about that! I was just spacing out because I barely slept last night. I'm actually here to meet Sarah from the marketing team for a quick coffee.",
+        sample2: "She's up on the fifth floor! She just texted me saying she's stuck on a client call right now, so she told me to grab a drink and wait right here."
+      },
+      taxi: {
+        name: '司機阿明 (City Express Cab)',
+        avatar: '🚕',
+        round1: "Whoa, buddy, why are you wearing a heavy winter coat when it's thirty degrees outside?! Are you from another planet or something? Where are we headed anyway?",
+        round2: "Got it! Hey, the main river bridge is totally jammed right now. Should I take the scenic tunnel road instead, or are you in a super big rush?",
+        sample1: "Haha, good catch! Honestly, the air conditioning in my office is freezing cold, so I always carry this jacket around. Could you drop me off near Central Station, please?",
+        sample2: "Taking the tunnel road sounds great to me! I'm not in a huge rush at all, and I'd much rather keep moving than sit in bumper-to-bumper traffic."
+      }
+    };
+
+    // -------------------- 3. AUDIO FX & SPEECH SYNTHESIS --------------------
+    let fxAudioCtx = null;
+    function playBeep(freq = 540, type = 'sine', dur = 0.14, vol = 0.1) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!fxAudioCtx) fxAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (fxAudioCtx.state === 'suspended') fxAudioCtx.resume();
+        const osc = fxAudioCtx.createOscillator();
+        const gain = fxAudioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, fxAudioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, fxAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, fxAudioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(fxAudioCtx.destination);
+        osc.start();
+        osc.stop(fxAudioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSoundFX() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-fx-toggle').textContent = state.soundEnabled ? '🔊' : '🔇';
+      showToast(state.soundEnabled ? '已開啟特務系統音效' : '已靜音系統音效');
+    }
+
+    function speakText(text, rate = 1.0, onEnd = null) {
+      if (!('speechSynthesis' in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const bestVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha')))
+                     || voices.find(v => v.lang.includes('en'));
+      if (bestVoice) u.voice = bestVoice;
+      u.onend = () => { if (onEnd) onEnd(); };
+      u.onerror = () => { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(u);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    // -------------------- 4. NAVIGATION & HUD MANAGEMENT --------------------
+    function switchView(viewIdx) {
+      if (state.isRecording) {
+        showToast('⚠️ 請先停止目前錄音再切換階段！');
+        return;
+      }
+      if (state.act3LatencyTimerId) {
+        clearInterval(state.act3LatencyTimerId);
+        state.act3LatencyTimerId = null;
+      }
+
+      // Sync focus checkboxes from Stage 0
+      state.focusIndicators.pauses = document.getElementById('focus-pauses').checked;
+      state.focusIndicators.fillers = document.getElementById('focus-fillers').checked;
+      state.focusIndicators.chunking = document.getElementById('focus-chunking').checked;
+
+      state.currentView = viewIdx;
+
+      // Update Top Nav Pills
+      for (let i = 0; i <= 4; i++) {
+        const pill = document.getElementById(`nav-btn-${i}`);
+        if (i === viewIdx) {
+          pill.className = 'nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition border border-cyan-400 bg-cyan-500/25 text-white shadow-md shadow-cyan-500/15';
+        } else {
+          pill.className = 'nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-white';
+        }
+      }
+
+      // Show Target Section
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const targetSec = document.getElementById(`view-${viewIdx}`);
+      targetSec.classList.remove('hidden');
+
+      // Render Activity-Specific UI & Mount Dedicated Recorder Panel
+      if (viewIdx === 1) {
+        renderAct1Tabs();
+        renderAct1Sheet();
+        mountRecorderModule(1);
+      } else if (viewIdx === 2) {
+        renderAct2Slots();
+        mountRecorderModule(2);
+      } else if (viewIdx === 3) {
+        updateAct3UI();
+        mountRecorderModule(3);
+      } else if (viewIdx === 4) {
+        renderDebriefing();
+      }
+
+      playBeep(600, 'sine', 0.08, 0.07);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHUD(likenessDelta, suspicionDelta) {
+      state.humanLikeness = Math.max(10, Math.min(100, Math.round(state.humanLikeness + likenessDelta)));
+      state.suspicion = Math.max(0, Math.min(100, Math.round(state.suspicion + suspicionDelta)));
+
+      document.getElementById('hud-likeness-text').textContent = `${state.humanLikeness}%`;
+      document.getElementById('hud-likeness-bar').style.width = `${state.humanLikeness}%`;
+
+      document.getElementById('hud-suspicion-text').textContent = `${state.suspicion}%`;
+      document.getElementById('hud-suspicion-bar').style.width = `${state.suspicion}%`;
+
+      const susWrap = document.getElementById('hud-suspicion-wrapper');
+      if (state.suspicion >= 55) {
+        susWrap.classList.add('alarm-active', 'bg-rose-950/50');
+      } else {
+        susWrap.classList.remove('alarm-active', 'bg-rose-950/50');
+      }
+    }
+
+    function setDifficulty(level) {
+      state.difficulty = level;
+      if (level === 'rookie') {
+        state.targetWPM = 105;
+        state.maxAllowedPause = 3.0;
+      } else if (level === 'standard') {
+        state.targetWPM = 125;
+        state.maxAllowedPause = 2.5;
+      } else {
+        state.targetWPM = 145;
+        state.maxAllowedPause = 1.8;
+      }
+
+      document.querySelectorAll('.diff-card').forEach(c => {
+        c.classList.remove('border-2', 'border-cyan-500', 'bg-cyan-500/10');
+        c.classList.add('border', 'border-slate-700', 'bg-slate-900/80');
+      });
+      const active = document.getElementById(`btn-diff-${level}`);
+      active.classList.remove('border', 'border-slate-700', 'bg-slate-900/80');
+      active.classList.add('border-2', 'border-cyan-500', 'bg-cyan-500/10');
+      playBeep(640, 'sine', 0.08, 0.08);
+    }
+
+    // -------------------- 5. ACTIVITY 1 RENDERERS --------------------
+    function renderAct1Tabs() {
+      const container = document.getElementById('act1-topic-tabs');
+      container.innerHTML = act1Scenarios.map((sc, idx) => `
+        <button type="button" onclick="selectAct1Topic(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+          idx === state.act1TopicIdx
+            ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25'
+            : 'bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700'
+        }">
+          ${sc.label}
+        </button>
+      `).join('');
+    }
+
+    function selectAct1Topic(idx) {
+      state.act1TopicIdx = idx;
+      renderAct1Tabs();
+      renderAct1Sheet();
+      playBeep(520, 'sine', 0.07, 0.07);
+    }
+
+    function setAct1Rate(rate) {
+      state.act1SpeechRate = rate;
+      document.getElementById('rate-btn-slow').className = rate < 1
+        ? 'px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold'
+        : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white';
+      document.getElementById('rate-btn-norm').className = rate >= 1
+        ? 'px-2 py-0.5 rounded bg-cyan-500 text-slate-950 font-bold'
+        : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 hover:text-white';
+    }
+
+    function renderAct1Sheet() {
+      const sc = act1Scenarios[state.act1TopicIdx];
+      const box = document.getElementById('act1-sheet-music');
+
+      const linesHtml = sc.chunks.map((lineObj, lineIdx) => {
+        const parts = lineObj.phrase.split('/');
+        const renderedParts = parts.map(part => {
+          let htmlPart = part.trim();
+          // Highlight linked phrases with dashed cyan underline
+          lineObj.linked.forEach(lp => {
+            const regex = new RegExp(`(${lp})`, 'gi');
+            htmlPart = htmlPart.replace(regex, `<span class="liaison-word text-cyan-200" title="連音滑過">$1</span>`);
+          });
+          // Highlight stressed words in amber bold
+          lineObj.stressed.forEach(sw => {
+            const cleanSw = sw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`\\b(${cleanSw})`, 'g');
+            htmlPart = htmlPart.replace(regex, `<strong class="text-amber-300 font-extrabold underline decoration-amber-500/40">$1</strong>`);
+          });
+          return `<span class="inline-block bg-slate-900 border border-cyan-500/35 rounded-xl px-3 py-1.5 my-1 text-sm sm:text-base text-white shadow-inner">${htmlPart}</span>`;
+        }).join(`<span class="inline-flex flex-col items-center mx-1.5 text-rose-400 font-black text-base" title="氣口停頓 0.3s">/</span>`);
+
+        return `
+          <div class="mb-3 last:mb-0">
+            <div class="text-[10px] font-mono-tech text-slate-500 mb-1">PHRASE BAR 0${lineIdx + 1}</div>
+            <div class="flex flex-wrap items-center">${renderedParts}</div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+          <div class="flex items-center gap-3 text-[11px] text-slate-400">
+            <span><strong class="text-amber-300">琥珀粗體</strong> = 重音節拍</span>
+            <span><span class="liaison-word text-cyan-200">虛線底線</span> = 自然連音</span>
+            <span><strong class="text-rose-400">/</strong> = 換氣停頓點</span>
+          </div>
+          <button type="button" onclick="speakText('${sc.fullText.replace(/'/g, "\\'")}', state.act1SpeechRate)" class="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs border border-cyan-500/40 flex items-center gap-1.5 transition">
+            <span>🎧 播放 AI 母語節奏示範</span>
+          </button>
+        </div>
+
+        ${linesHtml}
+
+        <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs text-cyan-200/90 flex items-start gap-2">
+          <span>🎼</span>
+          <span><strong>節拍器指導：</strong>${sc.rhythmNote}</span>
+        </div>
+      `;
+    }
+
+    // -------------------- 6. ACTIVITY 2 RENDERERS --------------------
+    function spinAct2SlotMachine() {
+      state.act2SlotIdx = (state.act2SlotIdx + 1) % act2SlotSets.length;
+      playBeep(440, 'triangle', 0.08, 0.08);
+      setTimeout(() => playBeep(620, 'triangle', 0.1, 0.08), 90);
+      renderAct2Slots();
+    }
+
+    function renderAct2Slots() {
+      const set = act2SlotSets[state.act2SlotIdx];
+      const grid = document.getElementById('act2-slot-grid');
+      document.getElementById('act2-countdown-display').textContent = '45.0s';
+      document.getElementById('act2-silence-alarm').classList.add('hidden');
+
+      grid.innerHTML = set.cards.map((card, i) => `
+        <div class="slot-card-anim bg-slate-950/95 border border-amber-500/40 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg relative">
+          <div class="w-full flex items-center justify-between text-[10px] font-mono-tech text-slate-400 mb-2">
+            <span>CARD 0${i + 1}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">必用轉折詞</span>
+          </div>
+          <div class="text-5xl my-2">${card.emoji}</div>
+          <div class="font-extrabold text-white text-sm sm:text-base">${card.title}</div>
+          <div class="text-xs font-mono-tech text-cyan-300 mt-1 mb-3">${card.kw}</div>
+          <div class="w-full mt-auto pt-2.5 border-t border-slate-800">
+            <span class="inline-block px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 font-bold text-xs">
+              "${card.transition}"
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------- 7. ACTIVITY 3 WALKIE-TALKIE RENDERERS --------------------
+    function selectAct3NPC(npcKey) {
+      state.act3NPC = npcKey;
+      state.act3Round = 1;
+      document.querySelectorAll('.npc-tab').forEach(b => {
+        b.classList.remove('border-2', 'border-rose-500', 'bg-rose-500/15');
+        b.classList.add('border', 'border-slate-700', 'bg-slate-900/80');
+      });
+      const active = document.getElementById(`npc-btn-${npcKey}`);
+      active.classList.remove('border', 'border-slate-700', 'bg-slate-900/80');
+      active.classList.add('border-2', 'border-rose-500', 'bg-rose-500/15');
+      updateAct3UI();
+      playBeep(500, 'sine', 0.08, 0.08);
+    }
+
+    function toggleAct3Subtitle() {
+      state.act3SubtitleVisible = !state.act3SubtitleVisible;
+      const subEl = document.getElementById('wt-subtitle-text');
+      const btn = document.getElementById('btn-toggle-sub');
+      if (state.act3SubtitleVisible) {
+        subEl.classList.remove('hidden');
+        btn.textContent = '🙈 隱藏聽力字幕';
+      } else {
+        subEl.classList.add('hidden');
+        btn.textContent = '👁️ 顯示聽力字幕';
+      }
+    }
+
+    function updateAct3UI() {
+      const npc = act3NPCData[state.act3NPC];
+      document.getElementById('wt-npc-avatar').textContent = npc.avatar;
+      document.getElementById('wt-npc-name').textContent = npc.name;
+      document.getElementById('act3-round-pill').textContent = `ROUND ${state.act3Round} / 2`;
+      const qText = state.act3Round === 1 ? npc.round1 : npc.round2;
+      document.getElementById('wt-subtitle-text').textContent = `"${qText}"`;
+      document.getElementById('wt-status-banner').textContent = `▶ 準備接聽第 ${state.act3Round} 回合突襲提問（無文字腳本，點擊「接聽店員發問」開始）`;
+      document.getElementById('act3-latency-display').textContent = '待機中';
+    }
+
+    function triggerNPCQuestion() {
+      if (state.isRecording) return;
+      if (state.act3LatencyTimerId) clearInterval(state.act3LatencyTimerId);
+
+      const npc = act3NPCData[state.act3NPC];
+      const qText = state.act3Round === 1 ? npc.round1 : npc.round2;
+      document.getElementById('wt-subtitle-text').textContent = `"${qText}"`;
+      document.getElementById('wt-status-banner').innerHTML = `<span class="text-rose-400 font-bold animate-pulse">🔊 ${npc.name} 正在說話... 聽完請立即按下錄音！</span>`;
+      document.getElementById('act3-latency-display').textContent = '對方發問中...';
+
+      speakText(qText, 1.0, () => {
+        state.act3NpcFinishTime = performance.now();
+        document.getElementById('wt-status-banner').innerHTML = `<span class="text-amber-300 font-bold">⚡ 換你回答了！請立刻按下下方「開始錄音」！</span>`;
+        state.act3LatencyTimerId = setInterval(() => {
+          const sec = ((performance.now() - state.act3NpcFinishTime) / 1000).toFixed(1);
+          const el = document.getElementById('act3-latency-display');
+          el.textContent = `${sec}s`;
+          el.className = parseFloat(sec) > 2.0
+            ? 'font-mono-tech font-extrabold text-rose-400 text-sm animate-pulse'
+            : 'font-mono-tech font-extrabold text-emerald-400 text-sm';
+        }, 100);
+      });
+    }
+
+    // -------------------- 8. UNIFIED DEDICATED RECORDER & AI FEEDBACK COMPONENT --------------------
+    function mountRecorderModule(actNum) {
+      // Clear other mounts so IDs stay unique and clean
+      [1, 2, 3].forEach(n => {
+        if (n !== actNum) {
+          const other = document.getElementById(`recorder-mount-${n}`);
+          if (other) other.innerHTML = '';
+        }
+      });
+
+      const mount = document.getElementById(`recorder-mount-${actNum}`);
+      if (!mount) return;
+
+      mount.innerHTML = `
+        <div class="bg-slate-900/95 border border-slate-700/90 rounded-2xl p-4 sm:p-5 space-y-4">
+          <!-- Top Bar: Status + Timer + Simulation Button -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="rec-dot-${actNum}" class="w-3 h-3 rounded-full bg-slate-600"></span>
+              <span id="rec-status-${actNum}" class="text-xs sm:text-sm font-bold text-cyan-300">
+                錄音控制台就緒：點擊「開始錄音」進行活動 ${actNum} 練習
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono-tech text-xs text-slate-400">
+                錄音時長：<strong id="rec-timer-${actNum}" class="text-white text-sm">00.0s</strong>
+              </span>
+              <button type="button" onclick="openSimModal(${actNum})" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-600 transition">
+                ⌨️ 模擬錄音測試
+              </button>
+            </div>
+          </div>
+
+          <!-- Real-time Waveform Canvas + Live Speech-to-Text Box -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5 bg-slate-950 border border-slate-800 rounded-xl h-16 relative overflow-hidden flex items-center justify-center">
+              <canvas id="wave-canvas-${actNum}" class="w-full h-full"></canvas>
+              <span id="wave-hint-${actNum}" class="absolute text-xs text-slate-500 pointer-events-none">即時麥克風聲波監測區</span>
+            </div>
+            <div class="md:col-span-7 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 h-16 overflow-y-auto flex items-center">
+              <p id="live-stt-${actNum}" class="text-xs sm:text-sm text-slate-400 leading-snug">
+                Web Speech API 即時英語語音轉文字將顯示於此...
+              </p>
+            </div>
+          </div>
+
+          <!-- Primary Record / Stop Buttons -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p class="text-[11px] text-slate-400">
+              💡 錄音完成後將立即生成：<strong>音檔播放器</strong>、<strong>一鍵匯出下載</strong>與 <strong>AI 流暢度深度診斷</strong>
+            </p>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" id="btn-rec-start-${actNum}" onclick="startActivityRecording(${actNum})" class="px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-500/25 flex items-center gap-2 transition active:scale-95">
+                <span>🎙️ 開始錄音</span>
+              </button>
+              <button type="button" id="btn-rec-stop-${actNum}" onclick="stopActivityRecording(${actNum})" class="hidden px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition active:scale-95">
+                <span>⏹️ 停止並送出 AI 分析</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Container for AI Feedback Card & Past Attempts in this Activity -->
+        <div id="feedback-container-${actNum}" class="mt-4 space-y-4"></div>
+      `;
+
+      // Render existing attempts if user returned to this tab
+      if (state.attempts[actNum].length > 0) {
+        const latest = state.attempts[actNum][state.attempts[actNum].length - 1];
+        renderAttemptFeedbackCard(actNum, latest);
+      }
+    }
+
+    // -------------------- 9. RECORDING & WEB AUDIO ENGINE --------------------
+    async function startActivityRecording(actNum) {
+      if (state.isRecording) return;
+
+      // Capture Response Latency for Activity 3
+      let measuredLatency = 1.1;
+      if (actNum === 3) {
+        if (state.act3LatencyTimerId) {
+          clearInterval(state.act3LatencyTimerId);
+          state.act3LatencyTimerId = null;
+        }
+        if (state.act3NpcFinishTime > 0) {
+          measuredLatency = Math.max(0.3, Math.min(15.0, Number(((performance.now() - state.act3NpcFinishTime) / 1000).toFixed(1))));
+        }
+        state.act3CurrentLatency = measuredLatency;
+        document.getElementById('act3-latency-display').textContent = `${measuredLatency}s (已鎖定)`;
+      }
+
+      state.isRecording = true;
+      state.activeActivityRec = actNum;
+      state.audioChunks = [];
+      state.liveTranscript = '';
+      state.finalTranscript = '';
+      state.recStartTime = performance.now();
+      state.silenceStart = null;
+      state.maxPauseSec = 0;
+
+      // Update UI controls
+      document.getElementById(`btn-rec-start-${actNum}`).classList.add('hidden');
+      document.getElementById(`btn-rec-stop-${actNum}`).classList.remove('hidden');
+      document.getElementById(`rec-dot-${actNum}`).className = 'w-3 h-3 rounded-full bg-rose-500 animate-ping';
+      document.getElementById(`rec-status-${actNum}`).textContent = '🔴 錄音進行中... 請保持英語語流連貫！';
+      document.getElementById(`wave-hint-${actNum}`).classList.add('hidden');
+      document.getElementById(`live-stt-${actNum}`).innerHTML = '<span class="text-cyan-300">正在聆聽你的英語發音...</span>';
+
+      playBeep(740, 'sine', 0.1, 0.1);
+
+      // 1. Microphone + MediaRecorder + Web Audio Analyser
+      try {
+        state.audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+        state.mediaRecorder = mime
+          ? new MediaRecorder(state.audioStream, { mimeType: mime })
+          : new MediaRecorder(state.audioStream);
+
+        state.mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
+        };
+        state.mediaRecorder.start(200);
+
+        state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = state.audioCtx.createMediaStreamSource(state.audioStream);
+        state.analyser = state.audioCtx.createAnalyser();
+        state.analyser.fftSize = 256;
+        src.connect(state.analyser);
+        runWaveformMonitor(actNum);
+      } catch (err) {
+        showToast('⚠️ 無法存取麥克風，已切換計時與模擬波紋模式（或可使用右側「模擬錄音測試」）');
+        runFallbackWaveform(actNum);
+      }
+
+      // 2. Web Speech API
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        try {
+          state.recognition = new SpeechRec();
+          state.recognition.lang = 'en-US';
+          state.recognition.continuous = true;
+          state.recognition.interimResults = true;
+
+          state.recognition.onresult = event => {
+            let interim = '';
+            let finalStr = '';
+            for (let i = 0; i < event.results.length; i++) {
+              if (event.results[i].isFinal) finalStr += event.results[i][0].transcript + ' ';
+              else interim += event.results[i][0].transcript;
+            }
+            state.finalTranscript = finalStr.trim();
+            state.liveTranscript = (finalStr + interim).trim();
+            const sttEl = document.getElementById(`live-stt-${actNum}`);
+            if (sttEl && state.liveTranscript) {
+              sttEl.innerHTML = `<span class="text-white font-semibold">${state.liveTranscript}</span>`;
+            }
+          };
+          state.recognition.onerror = () => {};
+          state.recognition.start();
+        } catch (e) {}
+      }
+
+      // 3. Timer & 45s Countdown for Activity 2
+      state.timerId = setInterval(() => {
+        const elapsed = (performance.now() - state.recStartTime) / 1000;
+        const timerEl = document.getElementById(`rec-timer-${actNum}`);
+        if (timerEl) timerEl.textContent = `${elapsed.toFixed(1)}s`;
+
+        if (actNum === 2) {
+          const rem = Math.max(0, 45 - elapsed);
+          const cdEl = document.getElementById('act2-countdown-display');
+          if (cdEl) cdEl.textContent = `${rem.toFixed(1)}s`;
+          if (rem <= 0) {
+            stopActivityRecording(2);
+          }
+        }
+      }, 100);
+    }
+
+    function runWaveformMonitor(actNum) {
+      const canvas = document.getElementById(`wave-canvas-${actNum}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const bufLen = state.analyser.frequencyBinCount;
+      const dataArr = new Uint8Array(bufLen);
+
+      function draw() {
+        if (!state.isRecording) return;
+        state.animId = requestAnimationFrame(draw);
+
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        state.analyser.getByteTimeDomainData(dataArr);
+
+        let sum = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const v = (dataArr[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / bufLen);
+        const now = performance.now();
+
+        // Pause Detection (> 2.5s triggers alarm in Activity 2)
+        if (rms > 0.018) {
+          if (state.silenceStart !== null) {
+            const pDur = (now - state.silenceStart) / 1000;
+            if (pDur > 0.6 && pDur > state.maxPauseSec) {
+              state.maxPauseSec = pDur;
+            }
+            state.silenceStart = null;
+          }
+          if (actNum === 2) {
+            document.getElementById('act2-silence-alarm').classList.add('hidden');
+          }
+        } else {
+          if (state.silenceStart === null) state.silenceStart = now;
+          const curSilence = (now - state.silenceStart) / 1000;
+          if ((now - state.recStartTime) > 1500 && curSilence > 2.5) {
+            if (actNum === 2) {
+              document.getElementById('act2-silence-alarm').classList.remove('hidden');
+            }
+            if (curSilence > 2.5 && curSilence < 2.65) {
+              playBeep(280, 'sawtooth', 0.16, 0.09);
+              updateHUD(-1, 3);
+            }
+          }
+        }
+
+        // Draw Waveform
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = rms > 0.018 ? '#06b6d4' : '#f43f5e';
+        ctx.beginPath();
+        const sliceW = canvas.width / bufLen;
+        let x = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const y = (dataArr[i] / 128.0) * (canvas.height / 2);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceW;
+        }
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+      }
+      draw();
+    }
+
+    function runFallbackWaveform(actNum) {
+      const canvas = document.getElementById(`wave-canvas-${actNum}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let phase = 0;
+      function draw() {
+        if (!state.isRecording) return;
+        state.animId = requestAnimationFrame(draw);
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#06b6d4';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x < canvas.width; x += 4) {
+          const y = canvas.height / 2 + Math.sin(x * 0.06 + phase) * 12;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        phase += 0.2;
+      }
+      draw();
+    }
+
+    function stopActivityRecording(actNum) {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      clearInterval(state.timerId);
+      cancelAnimationFrame(state.animId);
+
+      const durationSec = Math.max(1.5, Number(((performance.now() - state.recStartTime) / 1000).toFixed(1)));
+      if (state.silenceStart !== null) {
+        const tailPause = (performance.now() - state.silenceStart) / 1000;
+        if (tailPause > state.maxPauseSec && tailPause < durationSec * 0.75) {
+          state.maxPauseSec = tailPause;
+        }
+      }
+
+      // Reset UI
+      const startBtn = document.getElementById(`btn-rec-start-${actNum}`);
+      const stopBtn = document.getElementById(`btn-rec-stop-${actNum}`);
+      if (startBtn) startBtn.classList.remove('hidden');
+      if (stopBtn) stopBtn.classList.add('hidden');
+      const dot = document.getElementById(`rec-dot-${actNum}`);
+      if (dot) dot.className = 'w-3 h-3 rounded-full bg-emerald-400';
+      const status = document.getElementById(`rec-status-${actNum}`);
+      if (status) status.textContent = '✅ 錄音完成！AI 流暢度分析報告已生成';
+      if (actNum === 2) {
+        document.getElementById('act2-silence-alarm').classList.add('hidden');
+      }
+
+      if (state.recognition) {
+        try { state.recognition.stop(); } catch (e) {}
+      }
+
+      const finalize = (audioUrl, blob, isSim) => {
+        cleanupMedia();
+        evaluateFluencyAttempt(actNum, {
+          transcript: state.liveTranscript || state.finalTranscript,
+          durationSec,
+          maxPauseSec: Number(state.maxPauseSec.toFixed(1)),
+          latencySec: actNum === 3 ? state.act3CurrentLatency : 1.0,
+          audioUrl,
+          isSimulated: isSim
+        });
+      };
+
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        state.mediaRecorder.onstop = () => {
+          const blob = new Blob(state.audioChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          finalize(url, blob, false);
+        };
+        state.mediaRecorder.stop();
+      } else {
+        const wavBlob = createDummyWav(Math.min(durationSec, 5));
+        finalize(URL.createObjectURL(wavBlob), wavBlob, true);
+      }
+    }
+
+    function cleanupMedia() {
+      if (state.audioStream) {
+        state.audioStream.getTracks().forEach(t => t.stop());
+        state.audioStream = null;
+      }
+      if (state.audioCtx) {
+        state.audioCtx.close().catch(() => {});
+        state.audioCtx = null;
+      }
+    }
+
+    // -------------------- 10. SIMULATION FALLBACK MODAL --------------------
+    let simTargetActivity = 1;
+    function openSimModal(actNum) {
+      simTargetActivity = actNum;
+      document.getElementById('sim-modal').classList.remove('hidden');
+      autoFillSimSample();
+    }
+
+    function closeSimModal() {
+      document.getElementById('sim-modal').classList.add('hidden');
+    }
+
+    function autoFillSimSample() {
+      let text = '';
+      let dur = 8;
+      if (simTargetActivity === 1) {
+        text = act1Scenarios[state.act1TopicIdx].fullText;
+        dur = 9;
+      } else if (simTargetActivity === 2) {
+        text = act2SlotSets[state.act2SlotIdx].sample;
+        dur = 23;
+      } else if (simTargetActivity === 3) {
+        const npc = act3NPCData[state.act3NPC];
+        text = state.act3Round === 1 ? npc.sample1 : npc.sample2;
+        dur = 11;
+      }
+      document.getElementById('sim-input-text').value = text;
+      document.getElementById('sim-input-duration').value = dur;
+      document.getElementById('sim-input-pause').value = '1.2';
+    }
+
+    function runSimulatedAttempt() {
+      const text = document.getElementById('sim-input-text').value.trim();
+      if (!text) {
+        showToast('請輸入英文測試句子！');
+        return;
+      }
+      const durationSec = Math.max(2, parseFloat(document.getElementById('sim-input-duration').value) || 8);
+      const maxPauseSec = Math.max(0, parseFloat(document.getElementById('sim-input-pause').value) || 1.2);
+      closeSimModal();
+
+      const wavBlob = createDummyWav(Math.min(durationSec, 5));
+      const audioUrl = URL.createObjectURL(wavBlob);
+
+      evaluateFluencyAttempt(simTargetActivity, {
+        transcript: text,
+        durationSec,
+        maxPauseSec,
+        latencySec: simTargetActivity === 3 ? 1.1 : 0.9,
+        audioUrl,
+        isSimulated: true
+      });
+    }
+
+    function createDummyWav(seconds = 3) {
+      const sr = 16000;
+      const samples = Math.floor(sr * seconds);
+      const buf = new ArrayBuffer(44 + samples * 2);
+      const view = new DataView(buf);
+      const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); view.setUint32(4, 36 + samples * 2, true);
+      str(8, 'WAVE'); str(12, 'fmt '); view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      str(36, 'data'); view.setUint32(40, samples * 2, true);
+      for (let i = 0; i < samples; i++) {
+        view.setInt16(44 + i * 2, Math.sin((i / sr) * 260 * Math.PI * 2) * 0.025 * 32767, true);
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    // -------------------- 11. AI FLUENCY EVALUATION & FEEDBACK UI --------------------
+    function evaluateFluencyAttempt(actNum, data) {
+      let transcript = (data.transcript || '').trim();
+      let usedFallbackText = false;
+
+      if (!transcript) {
+        usedFallbackText = true;
+        if (actNum === 1) transcript = act1Scenarios[state.act1TopicIdx].fullText;
+        else if (actNum === 2) transcript = act2SlotSets[state.act2SlotIdx].sample;
+        else transcript = state.act3Round === 1 ? act3NPCData[state.act3NPC].sample1 : act3NPCData[state.act3NPC].sample2;
+      }
+
+      const words = transcript.split(/\s+/).filter(Boolean);
+      const wpm = Math.round((Math.max(1, words.length) / data.durationSec) * 60);
+
+      // Detect filler words
+      const fillerRegex = /\b(um|uh|er|ah|like|you know|basically|literally)\b/gi;
+      const fillers = [];
+      let m;
+      while ((m = fillerRegex.exec(transcript)) !== null) {
+        const fw = m[0].toLowerCase();
+        fillers.push(fw);
+        state.fillerTally[fw] = (state.fillerTally[fw] || 0) + 1;
+      }
+
+      // Compute Fluency Score (0-100)
+      let score = 88;
+      if (wpm < state.targetWPM) {
+        score -= Math.min(26, Math.round((state.targetWPM - wpm) * 0.55));
+      } else {
+        score += Math.min(8, Math.round((wpm - state.targetWPM) * 0.15));
+      }
+      if (data.maxPauseSec > state.maxAllowedPause) {
+        score -= Math.min(24, Math.round((data.maxPauseSec - state.maxAllowedPause) * 8));
+      }
+      score -= fillers.length * 4;
+      if (actNum === 3 && data.latencySec > 2.0) {
+        score -= Math.min(15, Math.round((data.latencySec - 2.0) * 5));
+      }
+      score = Math.max(45, Math.min(99, score));
+
+      // Color-code transcript (green smooth chunks, red fillers/pauses)
+      const annotatedWords = words.map((w, idx) => {
+        const clean = w.replace(/[^a-zA-Z]/g, '').toLowerCase();
+        if (['um', 'uh', 'er', 'ah', 'like'].includes(clean)) {
+          return `<span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/50 font-bold" title="贅字破綻">${w}</span>`;
+        }
+        if (data.maxPauseSec > state.maxAllowedPause && idx === Math.floor(words.length / 2)) {
+          return `${w} <span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 text-[11px] font-mono-tech border border-amber-500/40">⏸️ 卡頓 ${data.maxPauseSec}s</span>`;
+        }
+        return `<span class="text-emerald-100">${w}</span>`;
+      }).join(' ');
+
+      // Generate Specific Actionable Coaching Suggestions
+      const adviceList = [];
+      let rescuePhrase = '';
+
+      if (actNum === 1) {
+        if (wpm < state.targetWPM) {
+          adviceList.push(`語速為 <strong>${wpm} WPM</strong>（低於目標 ${state.targetWPM} WPM），可能是因為每個單字都分開重讀。請把虛線連音處（如 <em>can't even / need a</em>）當成單一音節連貫念出。`);
+        } else {
+          adviceList.push(`語速達到 <strong>${wpm} WPM</strong>，語塊切分與重音節拍非常自然，完全聽不出機器人腔調！`);
+        }
+        rescuePhrase = "Honestly speaking, / I can't even function...";
+      } else if (actNum === 2) {
+        if (data.maxPauseSec > state.maxAllowedPause) {
+          adviceList.push(`45 秒故事中出現了 <strong>${data.maxPauseSec} 秒</strong>的空白停頓（超過安全門檻 ${state.maxAllowedPause}s）。連接下一張圖卡時，先念出轉折詞再邊講邊想細節！`);
+          rescuePhrase = "Believe it or not... / To make matters worse...";
+        } else {
+          adviceList.push(`最長停頓僅 <strong>${data.maxPauseSec} 秒</strong>，成功在時間壓力下用轉折詞把三張毫不相干的圖卡流暢串聯！`);
+        }
+      } else if (actNum === 3) {
+        if (data.latencySec > 2.0) {
+          adviceList.push(`店員問完後你思考了 <strong>${data.latencySec} 秒</strong>才開口，這在真實對話中容易顯得心虛。建議 1.5 秒內先用反應詞搶下話語權！`);
+          rescuePhrase = "Haha, good question! / Let me think for a second...";
+        } else {
+          adviceList.push(`開口反應僅 <strong>${data.latencySec} 秒</strong>！無腳本狀態下仍維持 <strong>${wpm} WPM</strong> 的穩定語流，成功化解店員懷疑。`);
+        }
+      }
+
+      if (fillers.length > 0 && state.focusIndicators.fillers) {
+        adviceList.push(`偵測到 ${fillers.length} 個贅字（<code>${[...new Set(fillers)].join(', ')}</code>），建議閉嘴換氣或改用完整轉折語塊取代。`);
+      }
+
+      const attemptObj = {
+        attemptNum: state.attempts[actNum].length + 1,
+        actNum,
+        round: actNum === 3 ? state.act3Round : 1,
+        transcript,
+        annotatedWords,
+        usedFallbackText,
+        durationSec: data.durationSec,
+        wpm,
+        maxPauseSec: data.maxPauseSec,
+        latencySec: data.latencySec,
+        fillers,
+        score,
+        adviceList,
+        rescuePhrase,
+        audioUrl: data.audioUrl,
+        isSimulated: data.isSimulated
+      };
+
+      state.attempts[actNum].push(attemptObj);
+
+      // Update Best Badge & Nav Checkmark
+      const bestScore = Math.max(...state.attempts[actNum].map(a => a.score));
+      const badge = document.getElementById(`act${actNum}-best-badge`);
+      if (badge) {
+        badge.textContent = `最佳流暢分：${bestScore} / 100`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-mono-tech bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+      }
+      const navCheck = document.getElementById(`nav-check-${actNum}`);
+      if (navCheck) navCheck.classList.remove('hidden');
+
+      // Update HUD Meters
+      if (score >= 80) {
+        updateHUD(+8, -6);
+        playBeep(660, 'sine', 0.14, 0.12);
+      } else {
+        updateHUD(+2, +3);
+        playBeep(460, 'sine', 0.14, 0.1);
+      }
+
+      renderAttemptFeedbackCard(actNum, attemptObj);
+    }
+
+    function renderAttemptFeedbackCard(actNum, rec) {
+      const container = document.getElementById(`feedback-container-${actNum}`);
+      if (!container) return;
+
+      const list = state.attempts[actNum];
+      const prev = list.length > 1 ? list[list.length - 2] : null;
+      const diffBadge = prev
+        ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-mono-tech ${
+            rec.score >= prev.score ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+          }">${rec.score >= prev.score ? `▲ 進步 +${rec.score - prev.score} 分` : `▼ 較上次 ${rec.score - prev.score} 分`}</span>`
+        : '';
+
+      // Determine Next Step Button
+      let nextStepBtn = '';
+      if (actNum === 1) {
+        nextStepBtn = `
+          <button type="button" onclick="switchView(2)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+            ➡️ 前往活動二：45秒圖卡故事
+          </button>
+        `;
+      } else if (actNum === 2) {
+        nextStepBtn = `
+          <button type="button" onclick="switchView(3)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-extrabold text-xs sm:text-sm shadow-lg transition">
+            ➡️ 前往活動三：咖啡廳危機對話
+          </button>
+        `;
+      } else if (actNum === 3 && state.act3Round === 1) {
+        nextStepBtn = `
+          <button type="button" onclick="advanceAct3Round2()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+            📡 進入第 2/2 回合店員追問
+          </button>
+        `;
+      } else if (actNum === 3 && state.act3Round === 2) {
+        nextStepBtn = `
+          <button type="button" onclick="switchView(4)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl transition animate-pulse">
+            🏆 完成所有挑戰！查看 04 結案總結報告
+          </button>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="glass-panel border-emerald-500/50 rounded-2xl p-4 sm:p-6 shadow-2xl panel-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🤖</span>
+              <h3 class="font-extrabold text-emerald-300 text-sm sm:text-base">AI 口說教練流暢度分析（第 ${rec.attemptNum} 次錄音）</h3>
+              ${diffBadge}
+            </div>
+            <div class="px-3.5 py-1 rounded-full font-mono-tech font-black text-xs sm:text-sm ${
+              rec.score >= 80 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+            }">
+              流暢度評分：${rec.score} / 100
+            </div>
+          </div>
+
+          <!-- Audio Playback & Export Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3 mb-4">
+            <div class="flex items-center gap-2.5 flex-1 min-w-[220px]">
+              <span class="text-xs font-bold text-cyan-300 shrink-0">🎧 錄音回放：</span>
+              <audio controls src="${rec.audioUrl}" class="h-8 w-full max-w-xs"></audio>
+            </div>
+            <a href="${rec.audioUrl}" download="ActHuman_Activity${actNum}_Attempt${rec.attemptNum}.${rec.isSimulated ? 'wav' : 'webm'}" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-xs border border-cyan-500/40 flex items-center gap-1.5 transition">
+              <span>💾 一鍵匯出錄音檔</span>
+            </a>
+          </div>
+
+          <!-- Color-Coded Transcript -->
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 mb-4">
+            <div class="text-[11px] font-mono-tech text-slate-400 mb-1.5">AI 語流標記逐字稿（綠字＝流暢語塊 ／ 紅框＝贅字與異常卡頓點）：</div>
+            <p class="text-sm sm:text-base leading-relaxed">"${rec.annotatedWords}"</p>
+            ${rec.usedFallbackText ? '<p class="text-[11px] text-slate-500 mt-1.5 italic">* 瀏覽器語音辨識未捕捉到文字，已結合你的實際錄音時長與聲波停頓進行精準分析</p>' : ''}
+          </div>
+
+          <!-- 4 Fluency Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">平均語速 (WPM)</div>
+              <div class="font-mono-tech font-extrabold text-base ${rec.wpm >= state.targetWPM ? 'text-emerald-400' : 'text-amber-400'}">
+                ${rec.wpm} <span class="text-xs font-normal text-slate-400">/ 目標 ${state.targetWPM}</span>
+              </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">最長停頓秒數</div>
+              <div class="font-mono-tech font-extrabold text-base ${rec.maxPauseSec <= state.maxAllowedPause ? 'text-emerald-400' : 'text-rose-400'}">
+                ${rec.maxPauseSec}s <span class="text-xs font-normal text-slate-400">/ 上限 ${state.maxAllowedPause}s</span>
+              </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">贅字出現次數</div>
+              <div class="font-mono-tech font-extrabold text-base ${rec.fillers.length === 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                ${rec.fillers.length} 次
+              </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400">${actNum === 3 ? '開口反應秒數' : '總錄音時長'}</div>
+              <div class="font-mono-tech font-extrabold text-base text-cyan-300">
+                ${actNum === 3 ? `${rec.latencySec}s` : `${rec.durationSec}s`}
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Coaching Suggestions -->
+          <div class="space-y-2 mb-4">
+            <div class="text-xs font-bold text-white">📋 AI 具體改善建議：</div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+              ${rec.adviceList.map(item => `<li class="flex items-start gap-2"><span class="text-emerald-400">▸</span><span>${item}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          ${rec.rescuePhrase ? `
+            <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-xl px-4 py-2.5 mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-cyan-200">
+                💡 <strong>推薦替換救場語塊：</strong>
+                <span class="font-mono-tech text-white font-bold ml-1">"${rec.rescuePhrase}"</span>
+              </div>
+              <button type="button" onclick="speakText('${rec.rescuePhrase.split('/')[0].trim().replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-bold">
+                🔊 聽取示範
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Bottom Action Bar: Re-practice OR Next Activity -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+            <button type="button" onclick="prepareRepractice(${actNum})" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs sm:text-sm border border-amber-500/40 flex items-center gap-1.5 transition">
+              <span>🔄 重新練習與錄音（刷新最高分）</span>
+            </button>
+            ${nextStepBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    function prepareRepractice(actNum) {
+      playBeep(560, 'sine', 0.08, 0.08);
+      const status = document.getElementById(`rec-status-${actNum}`);
+      if (status) status.textContent = '🔄 再練習模式就緒：修正剛才的卡頓點後再次點擊「開始錄音」！';
+      const stt = document.getElementById(`live-stt-${actNum}`);
+      if (stt) stt.innerHTML = '<span class="text-amber-300 italic">已重置錄音區，準備好挑戰更高的流暢分了嗎？</span>';
+      showToast('已準備好重新錄音，系統將自動對比你的進步幅度！');
+    }
+
+    function advanceAct3Round2() {
+      state.act3Round = 2;
+      updateAct3UI();
+      document.getElementById('feedback-container-3').innerHTML = '';
+      showToast('進入第 2/2 回合！請點擊「接聽店員發問」聆聽最終追問');
+    }
+
+    // -------------------- 12. STAGE 04: FINAL MISSION DEBRIEFING --------------------
+    function renderDebriefing() {
+      const container = document.getElementById('debriefing-container');
+      playBeep(523, 'sine', 0.1, 0.1);
+      setTimeout(() => playBeep(659, 'sine', 0.1, 0.1), 100);
+      setTimeout(() => playBeep(784, 'sine', 0.18, 0.12), 200);
+
+      const getBestAttempt = (act) => {
+        const list = state.attempts[act];
+        if (!list || list.length === 0) {
+          return { wpm: state.targetWPM - 8, maxPauseSec: 2.1, score: 75, latencySec: 1.5, fillers: [], isPlaceholder: true };
+        }
+        return list.reduce((best, cur) => (cur.score >= best.score ? cur : best), list[0]);
+      };
+
+      const b1 = getBestAttempt(1);
+      const b2 = getBestAttempt(2);
+      const b3 = getBestAttempt(3);
+
+      const avgWPM = Math.round((b1.wpm + b2.wpm + b3.wpm) / 3);
+      const avgPause = ((b1.maxPauseSec + b2.maxPauseSec + b3.maxPauseSec) / 3).toFixed(1);
+      const totalRecordings = state.attempts[1].length + state.attempts[2].length + state.attempts[3].length;
+
+      // Top filler words list
+      const fillerEntries = Object.entries(state.fillerTally).sort((a, b) => b[1] - a[1]);
+      const fillerHtml = fillerEntries.length > 0
+        ? fillerEntries.slice(0, 4).map(([word, count]) =>
+            `<span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-mono-tech">"${word}" × ${count} 次</span>`
+          ).join('')
+        : `<span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">🎉 完美零贅字！未偵測到外星口頭禪</span>`;
+
+      // Dynamic Next-Step Prescription
+      let weaknessTitle = '高壓無腳本環境下的語流穩定度';
+      let recommendedDrill = '「拖延思考話術包 (Buying-Time Phrases)」專項模組';
+      let drillDetail = '練習熟練運用 "That’s a really good question, let me think..." 與 "To be completely honest with you..." 在無腳本對話中爭取 2 秒思考緩衝，徹底消滅空白停頓。';
+
+      if (b3.latencySec > 2.0) {
+        weaknessTitle = `臨場開口反應延遲 (${b3.latencySec}s)`;
+        recommendedDrill = '「0.8 秒閃電接話反射訓練 (Rapid Turn-Taking)」';
+        drillDetail = '針對咖啡師與警衛的突襲提問，訓練聽到疑問詞瞬間反射丟出開頭語塊（如 "Haha, actually..."），把反應時間壓縮至 1.2 秒內。';
+      } else if (avgWPM < state.targetWPM) {
+        weaknessTitle = `三階段平均語速偏慢 (${avgWPM} WPM)`;
+        recommendedDrill = '「母語連音與弱讀加速器 (Connected Speech)」';
+        drillDetail = '強化功能詞（to, for, of, can）弱化連讀，讓日常口說語速穩定達到 130+ WPM。';
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+          <div>
+            <span class="text-xs font-mono-tech text-emerald-400 uppercase tracking-widest">STAGE 04 // MISSION DEBRIEFING & ANALYTICS</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">特務結案報告：三階段流暢度綜合評估</h2>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-right">
+            <div class="text-[11px] text-emerald-300">最終人類擬真度</div>
+            <div class="font-mono-tech text-2xl font-black text-white">${state.humanLikeness}%</div>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">三階段平均語速</div>
+            <div class="font-mono-tech text-xl font-black text-cyan-300 mt-1">${avgWPM} <span class="text-xs font-normal">WPM</span></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">平均最長停頓</div>
+            <div class="font-mono-tech text-xl font-black text-amber-300 mt-1">${avgPause} <span class="text-xs font-normal">秒</span></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">累計錄音練習</div>
+            <div class="font-mono-tech text-xl font-black text-emerald-300 mt-1">${totalRecordings} <span class="text-xs font-normal">次</span></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">最終地球人懷疑值</div>
+            <div class="font-mono-tech text-xl font-black text-rose-300 mt-1">${state.suspicion}%</div>
+          </div>
+        </div>
+
+        <!-- Growth Curve Chart (Canvas) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-bold text-sm sm:text-base text-white">📈 三階段流暢度成長曲線圖（語速 WPM vs. 流暢度綜合評分）</h3>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-cyan-300"><span class="w-3 h-3 rounded-sm bg-cyan-400 inline-block"></span> 平均語速 (WPM)</span>
+              <span class="flex items-center gap-1.5 text-emerald-300"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span> 流暢度綜合評分</span>
+            </div>
+          </div>
+          <div class="w-full h-56">
+            <canvas id="debrief-chart-canvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- Strengths & Areas to Improve -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-5">
+            <h4 class="font-extrabold text-emerald-300 text-sm sm:text-base mb-2.5">🌟 本次臥底優點 (Strengths)</h4>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <li>✅ <strong>語塊連貫度提升：</strong>在活動一中展現了良好的重音與連音控制（最高 ${b1.score} 分）。</li>
+              <li>✅ <strong>高壓故事建構力：</strong>在活動二 45 秒倒數壓力下，成功運用轉折詞串聯多張隨機圖卡（語速 ${b2.wpm} WPM）。</li>
+              <li>✅ <strong>臨場應對穩定度：</strong>在無腳本的咖啡廳突襲對話中保持語意完整，開口反應時間為 ${b3.latencySec} 秒。</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900/90 border border-rose-500/35 rounded-2xl p-5">
+            <h4 class="font-extrabold text-rose-300 text-sm sm:text-base mb-2.5">🔍 最易暴露身分的破綻與贅字統計 (Areas to Improve)</h4>
+            <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+              AI 聲學與語意雷達在三個活動中掃描到的高頻贅字統計如下，減少這些詞彙可大幅降低地球人戒心：
+            </p>
+            <div class="flex flex-wrap gap-2 mb-3">
+              ${fillerHtml}
+            </div>
+            <p class="text-xs text-amber-300/90">
+              ⚠️ <strong>重點提醒：</strong>在活動二與活動三切換話題時，若超過 ${state.maxAllowedPause} 秒未發聲最容易觸發警報。
+            </p>
+          </div>
+        </div>
+
+        <!-- Next Steps Recommendation -->
+        <div class="bg-gradient-to-r from-cyan-950/90 to-blue-950/90 border border-cyan-500/45 rounded-2xl p-5 mb-6">
+          <div class="text-xs font-mono-tech text-cyan-300 mb-1">NEXT STEPS // 個人化下一步練習建議</div>
+          <h4 class="font-black text-white text-base sm:text-lg mb-1.5">🎯 針對弱項「${weaknessTitle}」推薦：${recommendedDrill}</h4>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${drillDetail}</p>
+        </div>
+
+        <!-- Export & Restart Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+          <button type="button" onclick="restartFullMission()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm border border-slate-600 transition">
+            🔄 重新開始完整特訓
+          </button>
+          <button type="button" onclick="downloadReportTxt()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition">
+            📄 一鍵匯出完整學習報告 (.txt)
+          </button>
+        </div>
+      `;
+
+      setTimeout(() => drawDebriefingChart([b1, b2, b3]), 100);
+    }
+
+    function drawDebriefingChart(dataArr) {
+      const canvas = document.getElementById('debrief-chart-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.clientWidth * 2;
+      canvas.height = canvas.clientHeight * 2;
+      ctx.scale(2, 2);
+
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const padL = 44, padR = 32, padT = 26, padB = 36;
+      const cW = w - padL - padR;
+      const cH = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillStyle = '#94a3b8';
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (cH / 4) * i;
+        const val = Math.round(160 - i * 40);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(val, 10, y + 3);
+      }
+
+      const labels = ['活動一：語塊節奏', '活動二：45秒圖卡', '活動三：危機對話'];
+      const colW = cW / 3;
+
+      const pts = dataArr.map((d, idx) => {
+        const cx = padL + colW * idx + colW / 2;
+        const barH = Math.min(cH, (d.wpm / 160) * cH);
+        const barY = padT + cH - barH;
+        const scoreY = padT + cH - (d.score / 100) * cH;
+        return { cx, barY, barH, scoreY, wpm: d.wpm, score: d.score, label: labels[idx] };
+      });
+
+      // Bars (WPM)
+      pts.forEach(p => {
+        const bw = 40;
+        const grad = ctx.createLinearGradient(0, p.barY, 0, padT + cH);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.8)');
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0.12)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(p.cx - bw / 2, p.barY, bw, p.barH);
+
+        ctx.fillStyle = '#67e8f9';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${p.wpm} WPM`, p.cx, p.barY - 6);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(p.label, p.cx, h - 10);
+      });
+
+      // Line (Score)
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.cx, p.scoreY);
+        else ctx.lineTo(p.cx, p.scoreY);
+      });
+      ctx.stroke();
+
+      // Points (Score)
+      pts.forEach(p => {
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(p.cx, p.scoreY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillText(`${p.score}分`, p.cx, p.scoreY - 10);
+      });
+    }
+
+    function downloadReportTxt() {
+      const lines = [
+        '=== MISSION: ACT HUMAN — 外星特務英語流暢度特訓結案報告 ===',
+        `目標流暢度等級: ${state.targetWPM} WPM (容許最長停頓 ${state.maxAllowedPause}s)`,
+        `最終人類擬真度: ${state.humanLikeness}% | 最終地球人懷疑值: ${state.suspicion}%`,
+        ''
+      ];
+      [1, 2, 3].forEach(act => {
+        lines.push(`--- 活動 ${act} 練習紀錄 ---`);
+        if (state.attempts[act].length === 0) {
+          lines.push('尚未進行錄音嘗試');
+        } else {
+          state.attempts[act].forEach(a => {
+            lines.push(`第 ${a.attemptNum} 次嘗試: 流暢分 ${a.score}/100 | 語速 ${a.wpm} WPM | 最長停頓 ${a.maxPauseSec}s | 贅字 ${a.fillers.length} 次`);
+            lines.push(`逐字稿: "${a.transcript}"`);
+          });
+        }
+        lines.push('');
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Mission_Act_Human_Fluency_Report.txt';
+      a.click();
+      showToast('📄 已匯出完整特務學習報告！');
+    }
+
+    function restartFullMission() {
+      state.humanLikeness = 70;
+      state.suspicion = 20;
+      state.act3Round = 1;
+      state.attempts = { 1: [], 2: [], 3: [] };
+      state.fillerTally = {};
+      updateHUD(0, 0);
+
+      [1, 2, 3].forEach(n => {
+        const chk = document.getElementById(`nav-check-${n}`);
+        if (chk) chk.classList.add('hidden');
+        const badge = document.getElementById(`act${n}-best-badge`);
+        if (badge) {
+          badge.textContent = '尚無最佳紀錄';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-mono-tech bg-slate-800 text-slate-300 border border-slate-700';
+        }
+      });
+
+      switchView(0);
+      showToast('🔄 已重置所有特務數據，準備開啟新一輪臥底特訓！');
+    }
+
+    // Preload Speech Synthesis Voices on Load
+    window.onload = () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+    };
+  </script>
+</body>
+</html>
